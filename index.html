@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="听雪小笺——雪落无声，落笔生温。歌与雪都在小站里的日记博客。">
+<title>听雪小笺 · 雪落无声，落笔生温</title>
+<style>
+  :root{
+    --bg:#131110;           /* 情调黑 · 纯色背景 */
+    --card:#1E1B17;
+    --ink:#EFE7D8;
+    --sub:#A69B87;
+    --line:#2E2921;
+    --accent:#D8A25E;       /* 暖金 */
+    --accent-soft:#2A241B;
+    --celadon:#8FB5A8;      /* 青瓷 */
+    --radius:14px;
+    --serif:"SimSun","宋体","NSimSun","Noto Serif SC","Source Han Serif SC",serif;
+    --sans:"SimSun","宋体","NSimSun","Noto Serif SC","Source Han Serif SC",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.8}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+  /* ---------- 左右背景画（大屏装饰） ---------- */
+  .side-art{position:fixed;top:0;height:100vh;width:150px;pointer-events:none;z-index:0;opacity:.9}
+  .side-art.left{left:0}
+  .side-art.right{right:0}
+  @media (max-width:1500px){.side-art{display:none}}
+  .hero,.wrap,footer{position:relative;z-index:1}
+
+  /* ---------- 真实雪花图飘落 ---------- */
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+  .snowflake{
+    position:absolute;top:-6vh;display:block;
+    background-repeat:no-repeat;background-size:contain;background-position:center;
+    animation:snow-fall linear infinite;
+    will-change:transform;
+  }
+  @keyframes snow-fall{
+    from{transform:translate3d(0,-6vh,0) rotate(0deg)}
+    to{transform:translate3d(var(--dx,4vw),110vh,0) rotate(240deg)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    #snow,.snowflake{display:none}
+    .pet-widget{animation:none}
+  }
+
+  /* ---------- 右侧导航（含站标） ---------- */
+  .side-nav{
+    position:fixed;right:16px;top:16px;z-index:55;
+    display:flex;flex-direction:column;align-items:flex-end;gap:12px;
+  }
+  .rail-logo{
+    width:34px;height:34px;border-radius:10px;background:var(--accent);color:#131110;
+    font-family:var(--serif);font-weight:700;font-size:16px;
+    display:flex;align-items:center;justify-content:center;margin-bottom:4px;
+  }
+  .side-nav a{display:flex;align-items:center;flex-direction:row-reverse;gap:9px;color:var(--sub);font-size:13px}
+  .side-nav .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--sub);transition:all .2s;flex:none}
+  .side-nav a span{opacity:0;transform:translateX(4px);transition:opacity .2s,transform .2s;font-family:var(--serif);letter-spacing:1px;white-space:nowrap}
+  .side-nav a:hover span,.side-nav a.active span{opacity:1;transform:none}
+  .side-nav a:hover{color:var(--ink);text-decoration:none}
+  .side-nav a.active{color:var(--accent)}
+  .side-nav a.active .dot{background:var(--accent);border-color:var(--accent)}
+  @media (max-width:720px){
+    .side-nav{gap:9px;right:10px}
+    .side-nav a span{opacity:1;transform:none;font-size:12px}
+  }
+
+  /* ---------- 首屏 ---------- */
+  .hero{max-width:1240px;margin:0 auto;padding:84px 20px 36px;text-align:center}
+  .hero h1{font-family:var(--serif);font-size:46px;letter-spacing:6px}
+  .hero .en{color:var(--sub);letter-spacing:6px;font-size:12px;margin-top:10px}
+
+  /* ---------- 三栏布局 ---------- */
+  .wrap{max-width:1240px;margin:0 auto;padding:10px 20px 60px;display:grid;grid-template-columns:222px 1fr 340px;gap:22px;align-items:start}
+  @media (max-width:1280px){
+    .wrap{grid-template-columns:1fr}
+    main{order:1}
+    aside.left{order:2;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+    aside.right{order:3;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+    main,aside.left,aside.right{max-width:780px;margin:0 auto;width:100%}
+  }
+  @media (max-width:720px){
+    aside.left,aside.right{grid-template-columns:1fr}
+  }
+
+  section{scroll-margin-top:24px}
+  .sec-title{font-family:var(--serif);font-size:24px;margin:26px 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:2px}
+  .sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* ---------- 挂件面板 ---------- */
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 16px;margin-bottom:16px;
+    transition:transform .2s;
+  }
+  .panel:hover{transform:translateY(-2px)}
+  .panel h4{font-size:13px;color:var(--sub);letter-spacing:1px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+
+  /* ---------- 日记：写日记与删除 ---------- */
+  .diary-toolbar{display:flex;align-items:center;gap:14px;margin-top:26px}
+  .diary-toolbar .sec-title{flex:1;margin:0}
+  .write-btn{
+    border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;padding:7px 18px;font-size:13.5px;cursor:pointer;font-family:inherit;
+    white-space:nowrap;
+  }
+  .write-btn:hover{filter:brightness(1.2)}
+  .editor{background:var(--card);border:1px solid var(--accent);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+  .editor[hidden]{display:none}
+  .editor h4{font-family:var(--serif);font-size:17px;letter-spacing:1px;margin-bottom:4px}
+  .ed-label{display:block;font-size:13px;color:var(--sub);margin-top:12px}
+  .ed-label input,.ed-label textarea,.ed-label select{
+    width:100%;margin-top:5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;
+    color:var(--ink);padding:8px 11px;font-family:inherit;font-size:14px;resize:vertical;
+  }
+  .ed-label input:focus,.ed-label textarea:focus,.ed-label select:focus{border-color:var(--accent);outline:none}
+  .ed-ops{display:flex;gap:10px;margin-top:14px}
+  .save-btn{border:none;background:var(--accent);color:#131110;border-radius:999px;padding:7px 20px;font-size:13.5px;cursor:pointer;font-family:inherit}
+  .save-btn:hover{filter:brightness(1.1)}
+  .cancel-btn{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:999px;padding:7px 20px;font-size:13.5px;cursor:pointer;font-family:inherit}
+  .cancel-btn:hover{color:var(--ink)}
+  .ed-note{margin-top:10px;font-size:12px;color:var(--sub)}
+  .ed-note.warn{color:#C99A9A}
+
+  article.diary{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;margin-bottom:16px;position:relative;
+    transition:transform .15s, box-shadow .15s;
+  }
+  article.diary:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+  article.diary::before{
+    content:"笺";position:absolute;top:14px;right:16px;
+    font-family:var(--serif);font-size:12px;color:var(--accent);
+    border:1px solid var(--accent);border-radius:4px;padding:1px 5px;opacity:.75;
+  }
+  .diary-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-right:38px}
+  .diary-head h3{font-family:var(--serif);font-size:19px;letter-spacing:1px}
+  .diary-date{color:var(--sub);font-size:13px}
+  .tags{display:flex;gap:6px;margin-left:auto}
+  .tag{font-size:12px;color:var(--celadon);background:#20302B;border-radius:999px;padding:2px 10px}
+  .diary p{color:var(--sub);font-size:15px;margin-top:8px}
+  .diary .more{display:none;color:var(--ink);font-size:15px;margin-top:8px}
+  article.diary.open .more{display:block}
+  .diary-ops{display:flex;gap:8px;margin-top:10px}
+  .toggle-btn{
+    border:none;background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;padding:6px 16px;font-size:13px;cursor:pointer;font-family:inherit;
+  }
+  .toggle-btn:hover{filter:brightness(1.2)}
+  .del-btn{
+    border:1px solid var(--line);background:transparent;color:var(--sub);
+    border-radius:999px;padding:6px 14px;font-size:12.5px;cursor:pointer;font-family:inherit;
+  }
+  .del-btn:hover{color:#C99A9A;border-color:#C99A9A}
+
+  /* ---------- 右栏：时钟 / 音乐列表 / 天气等 ---------- */
+  .clock-face{font-family:var(--serif);font-size:34px;font-variant-numeric:tabular-nums;color:var(--ink);text-align:center}
+  .clock-date{color:var(--sub);font-size:13px;margin-top:2px;text-align:center}
+  .song-disc{
+    width:76px;height:76px;border-radius:50%;margin:2px auto 10px;
+    background:var(--accent-soft);border:2px solid var(--accent);
+    display:flex;align-items:center;justify-content:center;font-size:34px;
+  }
+  .song-disc.spin{animation:discSpin 4s linear infinite}
+  @keyframes discSpin{to{transform:rotate(360deg)}}
+  .song-title{text-align:center;font-family:var(--serif);font-size:18px;color:var(--ink);letter-spacing:1px}
+  .song-status{text-align:center;color:var(--sub);font-size:12.5px;margin-top:4px;min-height:20px}
+  .song-controls{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .play-btn{
+    flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--accent);
+    background:var(--accent-soft);color:var(--accent);font-size:15px;cursor:pointer;
+    transition:transform .15s;font-family:inherit;
+  }
+  .play-btn:hover{transform:scale(1.06)}
+  .seek-bar{flex:1;accent-color:var(--accent);cursor:pointer}
+  .song-time{text-align:center;color:var(--sub);font-size:12.5px;margin-top:8px;font-variant-numeric:tabular-nums}
+  .pl-ctrl{display:flex;justify-content:center;gap:10px;margin-top:10px}
+  .pl-btn{
+    width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+    background:transparent;color:var(--sub);cursor:pointer;font-size:13px;font-family:inherit;
+  }
+  .pl-btn:hover{color:var(--accent);border-color:var(--accent)}
+  .pl-list{margin-top:12px;border-top:1px dashed var(--line)}
+  .pl-row{
+    display:flex;align-items:center;gap:9px;padding:7px 8px;border-bottom:1px dashed var(--line);
+    cursor:pointer;font-size:14px;color:var(--sub);border-radius:8px;transition:background .15s;
+  }
+  .pl-row:hover{background:var(--accent-soft);color:var(--ink)}
+  .pl-row .pl-idx{font-size:12px;color:var(--sub);width:18px;flex:none;font-variant-numeric:tabular-nums}
+  .pl-row .pl-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pl-row .pl-dur{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .pl-row.playing{color:var(--accent);background:var(--accent-soft)}
+  .pl-row.playing .pl-idx,.pl-row.playing .pl-dur{color:var(--accent)}
+  .song-src{margin-top:10px;text-align:center;color:var(--sub);font-size:12.5px}
+  .song-src a{color:var(--accent)}
+  .video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0B0A08;border:1px solid var(--line)}
+  .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .music-meta{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .music-meta .now{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:4px 13px;font-size:13px;align-self:flex-start}
+  .music-meta span,.music-meta a{color:var(--sub);font-size:13px}
+  .weather-main{font-size:28px;font-family:var(--serif)}
+  .weather-main small{font-size:15px;color:var(--sub);font-family:var(--sans);margin-left:6px}
+  .weather-sub{color:var(--sub);font-size:13px;margin-top:4px}
+  .moon-main{font-size:22px;font-family:var(--serif)}
+  .moon-sub{color:var(--sub);font-size:13px;margin-top:4px}
+  #quote-text{font-family:var(--serif);font-size:16px;color:var(--ink);min-height:52px}
+  .quote-btn{margin-top:8px;border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  .quote-btn:hover{color:var(--accent);border-color:var(--accent)}
+
+  /* ---------- 左栏挂件 ---------- */
+  .pet-card{text-align:center}
+  .pet-face{font-size:42px;line-height:1.2;animation:petBounce 2.6s ease-in-out infinite}
+  .pet-mood{color:var(--sub);font-size:13px;margin-top:6px;min-height:40px}
+  .feed-btn{
+    margin-top:8px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;padding:6px 16px;font-size:13px;cursor:pointer;font-family:inherit;
+  }
+  .feed-btn:hover{filter:brightness(1.2)}
+  .carrot-line{margin-top:6px;font-size:12.5px;color:var(--sub)}
+  .carrot-line b{color:var(--accent)}
+  .almanac-row{display:flex;justify-content:space-between;font-size:13.5px;color:var(--sub);padding:5px 0;border-bottom:1px dashed var(--line)}
+  .almanac-row:last-child{border-bottom:none}
+  .almanac-row b{color:var(--ink);font-weight:600}
+  .almanac-row .yi{color:var(--celadon);font-size:12px;border:1px solid var(--celadon);border-radius:4px;padding:0 5px;margin-right:8px}
+  .almanac-row .ji{color:#C99A9A;font-size:12px;border:1px solid #C99A9A;border-radius:4px;padding:0 5px;margin-right:8px}
+
+  /* ---------- 关于 ---------- */
+  .about-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;color:var(--sub);font-size:15px}
+  .about-card b{color:var(--ink)}
+
+  /* ---------- 页脚（含来访名册） ---------- */
+  footer{border-top:1px solid var(--line);text-align:center;color:var(--sub);padding:28px 20px 100px;font-size:13px}
+  footer .heart{color:var(--accent)}
+  .visit-strip{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:10px;font-size:13.5px;color:var(--sub)}
+  .visit-strip b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .visit-strip .name{cursor:pointer;border-bottom:1px dashed var(--accent)}
+
+  /* ---------- 浮动挂件 ---------- */
+  .float-btn{
+    position:fixed;right:20px;bottom:24px;z-index:60;
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card);color:var(--accent);font-size:18px;cursor:pointer;
+    opacity:0;pointer-events:none;transition:opacity .25s;
+    box-shadow:0 4px 14px rgba(0,0,0,.5);
+  }
+  .float-btn.show{opacity:1;pointer-events:auto}
+  .float-btn:hover{background:var(--accent);color:#131110}
+
+  .pet-widget{
+    position:fixed;left:20px;bottom:24px;z-index:60;cursor:pointer;
+    width:58px;height:58px;border-radius:50%;background:var(--card);
+    border:1px solid var(--accent);font-size:30px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 14px rgba(0,0,0,.5);
+    animation:petBounce 2.6s ease-in-out infinite;
+  }
+  @keyframes petBounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-7px)}60%{transform:translateY(-3px)}}
+  .pet-bubble{
+    position:fixed;left:88px;bottom:46px;z-index:60;
+    background:var(--accent);color:#131110;font-size:13px;border-radius:12px;
+    padding:8px 14px;opacity:0;transform:translateY(6px);
+    transition:opacity .25s, transform .25s;pointer-events:none;max-width:230px;
+  }
+  .pet-bubble.show{opacity:1;transform:translateY(0)}
+
+</style>
+</head>
+<body>
+
+<!-- 左右背景画：远山初月 / 疏梅栖鸟 -->
+<svg class="side-art left" viewBox="0 0 160 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <circle cx="82" cy="150" r="34" fill="#D8A25E" opacity="0.22"/>
+  <circle cx="82" cy="150" r="52" fill="#D8A25E" opacity="0.08"/>
+  <path d="M0 640 L40 590 L80 645 L120 585 L160 640 L160 900 L0 900 Z" fill="#221E18"/>
+  <path d="M0 720 L50 665 L95 730 L135 680 L160 715 L160 900 L0 900 Z" fill="#2A251D"/>
+  <circle cx="30" cy="300" r="2" fill="#EFE7D8" opacity="0.5"/>
+  <circle cx="120" cy="420" r="1.6" fill="#EFE7D8" opacity="0.4"/>
+  <circle cx="60" cy="520" r="1.4" fill="#EFE7D8" opacity="0.35"/>
+</svg>
+<svg class="side-art right" viewBox="0 0 160 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <path d="M160 240 C120 260 96 300 88 350 C82 390 60 430 30 450" stroke="#3A322A" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M96 322 C80 318 66 322 54 334" stroke="#3A322A" stroke-width="2" fill="none"/>
+  <circle cx="88" cy="350" r="5" fill="#C99A9A" opacity="0.5"/>
+  <circle cx="60" cy="428" r="5" fill="#C99A9A" opacity="0.45"/>
+  <circle cx="88" cy="350" r="1.6" fill="#D8A25E" opacity="0.8"/>
+  <path d="M96 560 q7 -9 14 0 q7 -9 14 0" stroke="#6B5F4D" stroke-width="2" fill="none" opacity="0.55" stroke-linecap="round"/>
+  <circle cx="120" cy="640" r="1.8" fill="#EFE7D8" opacity="0.45"/>
+  <circle cx="90" cy="760" r="1.5" fill="#EFE7D8" opacity="0.4"/>
+</svg>
+
+<!-- 真实雪花图飘落层 -->
+<div id="snow" aria-hidden="true"></div>
+
+<!-- 右侧导航 -->
+<nav class="side-nav" aria-label="站点导航">
+  <a class="rail-logo" href="#home" aria-label="回到首页" title="听雪小笺">雪</a>
+  <a href="#home" class="active"><i class="dot" aria-hidden="true"></i><span>首页</span></a>
+  <a href="#diary"><i class="dot" aria-hidden="true"></i><span>夜话日记</span></a>
+  <a href="#music"><i class="dot" aria-hidden="true"></i><span>今夜单曲</span></a>
+  <a href="#about"><i class="dot" aria-hidden="true"></i><span>关于</span></a>
+</nav>
+
+<!-- 首屏：只有中文与英文 -->
+<section class="hero" id="home">
+  <h1>听雪小笺</h1>
+  <p class="en">TING XUE · SNOW LETTERS</p>
+</section>
+
+<div class="wrap">
+  <!-- 左栏：可爱小挂件 -->
+  <aside class="left" aria-label="左侧小挂件（兔兔、小历、天气、月相、一言）">
+    <div class="panel pet-card">
+      <h4>🐰 兔兔挂件</h4>
+      <div class="pet-face" aria-hidden="true">🐰</div>
+      <p class="pet-mood" id="petMood">兔兔蹲在小笺旁陪你听雪～</p>
+      <button class="feed-btn" id="feedBtn">🥕 喂一颗胡萝卜</button>
+      <p class="carrot-line">已经喂过 <b id="carrotCount">0</b> 颗</p>
+    </div>
+
+    <div class="panel">
+      <h4>📜 今日小历</h4>
+      <div class="almanac-row"><span><span class="yi">宜</span></span><b id="almanacYi">--</b></div>
+      <div class="almanac-row"><span><span class="ji">忌</span></span><b id="almanacJi">--</b></div>
+    </div>
+
+    <div class="left-bottom">
+      <div class="panel">
+        <h4>🌤 天气挂件 · 广州</h4>
+        <div class="weather-main" id="weatherMain">--°C</div>
+        <div class="weather-sub" id="weatherSub">正在获取实时天气…</div>
+      </div>
+
+      <div class="panel">
+        <h4>✨ 一言挂件</h4>
+        <p id="quote-text">雪落无声，落笔生温。</p>
+        <button class="quote-btn" id="quoteBtn">换一句</button>
+      </div>
+
+      <div class="panel">
+        <h4>🌙 月相挂件</h4>
+        <div class="moon-main" id="moonMain">计算中…</div>
+        <div class="moon-sub" id="moonSub">今夜月亮的状态</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 中栏：夜话日记（可写可删） -->
+  <main>
+    <section id="diary">
+      <div class="diary-toolbar">
+        <h2 class="sec-title">📖 夜话日记</h2>
+        <button class="write-btn" id="writeBtn">✍️ 写日记</button>
+      </div>
+
+      <div class="editor" id="editor" hidden>
+        <h4>✍️ 写一篇夜话</h4>
+        <label class="ed-label">标题
+          <input id="edTitle" maxlength="30" placeholder="今晚想记下什么（最多 30 字）">
+        </label>
+        <label class="ed-label">内容
+          <textarea id="edBody" rows="5" maxlength="600" placeholder="雪落无声，落笔生温……（最多 600 字）"></textarea>
+        </label>
+        <label class="ed-label">标签
+          <select id="edTag">
+            <option>随记</option><option>雪</option><option>城</option>
+            <option>夜记</option><option>歌</option><option>暖</option>
+          </select>
+        </label>
+        <div class="ed-ops">
+          <button class="save-btn" id="edSave">保存日记</button>
+          <button class="cancel-btn" id="edCancel">取消</button>
+        </div>
+        <p class="ed-note" id="edNote">日记保存在本机浏览器里，不会上传；随时可以删除。</p>
+      </div>
+
+      <div id="diaryList"></div>
+    </section>
+
+    <section id="about">
+      <h2 class="sec-title">☕ 关于听雪小笺</h2>
+      <div class="about-card">
+        <p>你好，我是<b>笺主小墨</b>，一个在广州写字、想念北方雪的人。</p>
+        <p style="margin-top:8px">「听雪小笺」取「雪落无声，落笔生温」之意：把一天里捡到的月光、一杯热茶的温度、一首歌的尾奏，都折进这方墨色里。没有宏大主题，只有认真生活的痕迹。</p>
+        <p style="margin-top:8px">想交换一首循环单曲，或只是说晚安，可以写信给我：<b>hello@tingxue.blog</b>（示例邮箱）。</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 右栏：时钟 + 音乐列表 + MV + 天气 + 挂件 -->
+  <aside class="right" aria-label="右侧时钟、音乐列表与音乐视频">
+    <div class="panel" role="status">
+      <h4>⏰ 时钟挂件</h4>
+      <div class="clock-face" id="clockTime">--:--:--</div>
+      <div class="clock-date" id="clockDate">加载中…</div>
+    </div>
+
+    <div class="panel" id="music">
+      <h4>🎶 音乐列表 · 颜人中</h4>
+      <div class="song-disc" id="songDisc" aria-hidden="true">🎵</div>
+      <div class="song-title" id="songTitle">晚安</div>
+      <div class="song-status" id="songStatus">点列表里的歌，加载文件后播放 ♪</div>
+      <audio id="songAudio" preload="none"></audio>
+      <div class="song-controls">
+        <button class="play-btn" id="playBtn" aria-label="播放或暂停">▶</button>
+        <input class="seek-bar" id="seekBar" type="range" min="0" max="100" value="0" step="0.1" aria-label="播放进度">
+      </div>
+      <div class="song-time"><span id="tCur">0:00</span> / <span id="tDur">--:--</span></div>
+      <div class="pl-ctrl">
+        <button class="pl-btn" id="prevBtn" aria-label="上一首">⏮</button>
+        <button class="pl-btn" id="nextBtn" aria-label="下一首">⏭</button>
+      </div>
+      <div class="pl-list" id="plList"></div>
+      <div class="song-src">音源：网易云音乐外链 · <a href="https://music.163.com/artist?id=31376161" target="_blank" rel="noopener">歌手页</a></div>
+    </div>
+
+    <div class="panel" id="mv">
+      <h4>🎬 颜人中 · 音乐视频</h4>
+      <div class="video-frame">
+        <iframe
+          src="https://player.bilibili.com/player.html?bvid=BV1Dv411z7Jf&page=1&high_quality=1&danmaku=0&autoplay=0"
+          title="颜人中《晚安》音乐视频"
+          loading="lazy"
+          scrolling="no"
+          allowfullscreen></iframe>
+      </div>
+      <div class="music-meta">
+        <span class="now">♪ 《晚安》MV · 来自 Bilibili</span>
+        <span><a href="https://www.bilibili.com/video/BV1Dv411z7Jf" target="_blank" rel="noopener">打开原视频</a></span>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<footer>
+  <div class="visit-strip" id="visitStrip">
+    <span>来访人 <b class="name" id="visitorName" title="点击修改昵称">雪客</b></span>
+    <span>累计来访 <b id="footTotal">--</b> 次</span>
+    <span>今日到访 <b id="footToday">--</b> 次</span>
+    <span>首次来访 <b id="footFirst">--</b></span>
+    <span>本次到访 <b id="footNow">--</b></span>
+  </div>
+  <p>© 2026 听雪小笺 · 用<span class="heart">♥</span>把日子写成诗</p>
+  <p>背景是纯色的墨黑，雪花是真的在飘。歌与雪，都在小站里。</p>
+</footer>
+
+<!-- 浮动挂件：回到顶部 -->
+<button class="float-btn" id="topBtn" aria-label="回到顶部">↑</button>
+
+<!-- 浮动可爱挂件：兔兔 -->
+<div class="pet-widget" id="petWidget" role="button" aria-label="摸摸兔兔" tabindex="0">🐰</div>
+<div class="pet-bubble" id="petBubble" aria-live="polite"></div>
+
+<script>
+  // ---------- 真实雪花图（SVG 六瓣雪晶）三层景深，慢速飘落 ----------
+  (function makeSnow(){
+    function crystalSVG(color, opacity){
+      var parts = '';
+      for (var i = 0; i < 6; i++) {
+        var ang = i * 60 * Math.PI / 180;
+        var tipX = 32 + 27 * Math.cos(ang), tipY = 32 + 27 * Math.sin(ang);
+        parts += '<line x1="32" y1="32" x2="' + tipX.toFixed(1) + '" y2="' + tipY.toFixed(1) + '"/>';
+        [[13,7,-42],[13,7,42],[20,5.5,-36],[20,5.5,36]].forEach(function(b){
+          var ba = ang + b[2] * Math.PI / 180;
+          var bx1 = 32 + b[0] * Math.cos(ang), by1 = 32 + b[0] * Math.sin(ang);
+          var bx2 = bx1 + b[1] * Math.cos(ba), by2 = by1 + b[1] * Math.sin(ba);
+          parts += '<line x1="' + bx1.toFixed(1) + '" y1="' + by1.toFixed(1) + '" x2="' + bx2.toFixed(1) + '" y2="' + by2.toFixed(1) + '"/>';
+        });
+        parts += '<circle cx="' + tipX.toFixed(1) + '" cy="' + tipY.toFixed(1) + '" r="1.7" fill="' + color + '" stroke="none"/>';
+      }
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+              + '<g stroke="' + color + '" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="' + opacity + '">'
+              + parts + '</g></svg>';
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+    var flakes = [
+      crystalSVG('#EAF2FF', 0.95),
+      crystalSVG('#EAF2FF', 0.8),
+      crystalSVG('#DDE9F5', 0.9)
+    ];
+    var box = document.getElementById('snow');
+    var layers = [   // 远 / 中 / 近 三层景深（再放慢 1 秒以上）
+      { n: 10, size: [7, 11],  blur: 1.6, op: 0.30, dur: [19, 27] },
+      { n: 12, size: [13, 19], blur: 0.5, op: 0.55, dur: [14, 20] },
+      { n:  9, size: [22, 32], blur: 0,   op: 0.82, dur: [9, 13] }
+    ];
+    layers.forEach(function(L){
+      for (var i = 0; i < L.n; i++) {
+        var s = document.createElement('span');
+        s.className = 'snowflake';
+        var size = Math.round(L.size[0] + Math.random() * (L.size[1] - L.size[0]));
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.backgroundImage = 'url("' + flakes[Math.floor(Math.random() * flakes.length)] + '")';
+        s.style.left = (Math.random() * 100) + 'vw';
+        s.style.opacity = (L.op * (0.75 + Math.random() * 0.25)).toFixed(2);
+        if (L.blur) s.style.filter = 'blur(' + L.blur + 'px)';
+        s.style.animationDuration = (L.dur[0] + Math.random() * (L.dur[1] - L.dur[0])).toFixed(1) + 's';
+        s.style.animationDelay = '-' + (Math.random() * 18).toFixed(1) + 's';
+        s.style.setProperty('--dx', (Math.random() * 10 - 5).toFixed(1) + 'vw');
+        box.appendChild(s);
+      }
+    });
+  })();
+
+  // ---------- 导航高亮（右侧导航） ----------
+  var navAnchors = document.querySelectorAll('.side-nav a[href^="#"]');
+  var sections = ['home','diary','music','about'].map(function(id){ return document.getElementById(id); });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) {
+        navAnchors.forEach(function(a){
+          a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  sections.forEach(function(s){ if (s) io.observe(s); });
+
+  // ---------- 时钟挂件 ----------
+  function tick(){
+    var now = new Date();
+    var pad = function(n){ return String(n).padStart(2,'0'); };
+    document.getElementById('clockTime').textContent =
+      pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    var week = ['日','一','二','三','四','五','六'][now.getDay()];
+    document.getElementById('clockDate').textContent =
+      now.getFullYear() + ' 年 ' + (now.getMonth()+1) + ' 月 ' + now.getDate() + ' 日 · 星期' + week;
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ---------- 月相挂件 ----------
+  (function(){
+    var synodic = 29.53058867;
+    var ref = new Date(Date.UTC(2000, 0, 6, 18, 14));
+    var days = (Date.now() - ref.getTime()) / 86400000;
+    var age = ((days % synodic) + synodic) % synodic;
+    var idx = Math.min(7, Math.floor(age / synodic * 8));
+    var names = ['新月','蛾眉月','上弦月','盈凸月','满月','亏凸月','下弦月','残月'];
+    var icons = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+    document.getElementById('moonMain').textContent = icons[idx] + ' ' + names[idx];
+    document.getElementById('moonSub').textContent = '今夜月龄 ' + age.toFixed(1) + ' 天';
+  })();
+
+  // ---------- 天气挂件 · 广州 ----------
+  var WMO = {
+    0:['晴','🌙'],1:['夜空清朗','🌙'],2:['云掩月','☁️'],3:['阴','☁️'],
+    45:['雾','🌫️'],48:['雾凇','🌫️'],
+    51:['毛毛雨','🌦️'],53:['毛毛雨','🌦️'],55:['毛毛雨','🌦️'],
+    61:['小雨','🌧️'],63:['中雨','🌧️'],65:['大雨','🌧️'],
+    66:['冻雨','🌧️'],67:['冻雨','🌧️'],
+    71:['小雪','🌨️'],73:['中雪','🌨️'],75:['大雪','❄️'],77:['雪粒','🌨️'],
+    80:['阵雨','🌦️'],81:['阵雨','🌦️'],82:['强阵雨','🌧️'],
+    85:['阵雪','🌨️'],86:['阵雪','🌨️'],
+    95:['雷雨','⛈️'],96:['雷雨夹雹','⛈️'],99:['雷雨夹雹','⛈️']
+  };
+  (function loadWeather(){
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=23.1291&longitude=113.2644'
+            + '&current=temperature_2m,weather_code,wind_speed_10m&timezone=Asia%2FShanghai';
+    fetch(url)
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var c = d.current;
+        var w = WMO[c.weather_code] || ['—','🌡️'];
+        document.getElementById('weatherMain').innerHTML =
+          w[1] + ' ' + Math.round(c.temperature_2m) + '°C' + '<small>' + w[0] + '</small>';
+        document.getElementById('weatherSub').textContent =
+          '风速 ' + Math.round(c.wind_speed_10m) + ' km/h · 实时更新';
+      })
+      .catch(function(){
+        document.getElementById('weatherMain').textContent = '🌤️ --°C';
+        document.getElementById('weatherSub').textContent = '天气服务暂时没连上，稍后再试';
+      });
+  })();
+
+  // ---------- 今日小历 ----------
+  (function(){
+    var now = new Date();
+    var seed = now.getFullYear() * 372 + (now.getMonth() + 1) * 31 + now.getDate();
+    var yi  = ['听歌','早睡','写字','喝热茶','出门散步','读一首诗','整理房间','给朋友发消息','吃一顿好的','早点关灯'];
+    var ji  = ['熬夜','纠结','喝冰饮','自我怀疑','久坐不动','乱花钱','错过晚安','想太多','贪凉','翘掉锻炼'];
+    document.getElementById('almanacYi').textContent = yi[seed % yi.length];
+    document.getElementById('almanacJi').textContent = ji[(seed * 7 + 3) % ji.length];
+  })();
+
+  // ---------- 一言挂件 ----------
+  var quotes = [
+    '雪落无声，落笔生温。',
+    '晚风把心事吹成了星星。',
+    '广州的冬，是凉风里捧着的一杯热茶。',
+    '月亮不睡是等你说晚安。',
+    '热爱可抵岁月漫长。',
+    '听雪的人，心里都住着一场温柔。',
+    '慢慢来，比较快。',
+    '晚安，好梦，明天也要好好吃饭。'
+  ];
+  document.getElementById('quoteBtn').addEventListener('click', function(){
+    var el = document.getElementById('quote-text');
+    var next = quotes[Math.floor(Math.random() * quotes.length)];
+    if (next === el.textContent) next = quotes[(quotes.indexOf(next) + 1) % quotes.length];
+    el.textContent = next;
+  });
+
+  // ---------- 音乐列表 · 颜人中（加载歌曲文件后播放） ----------
+  (function(){
+    var SONGS = [
+      { id: 1391891631, name: '嗜好',             dur: '4:44' },
+      { id: 1359356908, name: '晚安',             dur: '4:49' },
+      { id: 1398283847, name: '我只能离开',       dur: '3:50' },
+      { id: 1406649619, name: '有些',             dur: '3:50' },
+      { id: 1482867143, name: '夏夜最后的烟火',   dur: '4:40' },
+      { id: 1434309927, name: '你想要的',         dur: '3:53' },
+      { id: 1493976789, name: 'My love',          dur: '3:14' },
+      { id: 1369601580, name: '祝你爱我到天荒地老', dur: '3:58' }
+    ];
+    var audio = document.getElementById('songAudio');
+    var playBtn = document.getElementById('playBtn');
+    var seek = document.getElementById('seekBar');
+    var disc = document.getElementById('songDisc');
+    var statusEl = document.getElementById('songStatus');
+    var titleEl = document.getElementById('songTitle');
+    var tCur = document.getElementById('tCur');
+    var tDur = document.getElementById('tDur');
+    var listEl = document.getElementById('plList');
+    var cur = 1; // 默认《晚安》
+    var seeking = false;
+    var rows = [];
+
+    function outerUrl(id){
+      return 'https://music.163.com/song/media/outer/url?id=' + id + '.mp3';
+    }
+    function fmt(t){
+      if (!isFinite(t)) return '--:--';
+      var m = Math.floor(t / 60), s = Math.floor(t % 60);
+      return m + ':' + String(s).padStart(2,'0');
+    }
+
+    SONGS.forEach(function(song, i){
+      var row = document.createElement('div');
+      row.className = 'pl-row';
+      row.setAttribute('role', 'button');
+      row.setAttribute('tabindex', '0');
+      var idx = document.createElement('span'); idx.className = 'pl-idx';
+      idx.textContent = String(i + 1).padStart(2, '0');
+      var name = document.createElement('span'); name.className = 'pl-name';
+      name.textContent = song.name;
+      var dur = document.createElement('span'); dur.className = 'pl-dur';
+      dur.textContent = song.dur;
+      row.append(idx, name, dur);
+      row.addEventListener('click', function(){ selectSong(i, true); });
+      row.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectSong(i, true); }
+      });
+      listEl.appendChild(row);
+      rows.push(row);
+    });
+
+    function paint(){
+      rows.forEach(function(r, i){ r.classList.toggle('playing', i === cur); });
+      titleEl.textContent = SONGS[cur].name;
+    }
+    function selectSong(i, autoplay){
+      cur = (i + SONGS.length) % SONGS.length;
+      paint();
+      if (autoplay) {
+        statusEl.textContent = '歌曲文件加载中…';
+        audio.src = outerUrl(SONGS[cur].id);
+        var p = audio.play();
+        if (p && p.catch) p.catch(function(){
+          statusEl.textContent = '浏览器暂时拦住了播放，请再点一次 ▶';
+        });
+      }
+    }
+
+    audio.addEventListener('loadstart', function(){
+      statusEl.textContent = '歌曲文件加载中…';
+    });
+    audio.addEventListener('loadedmetadata', function(){
+      tDur.textContent = fmt(audio.duration);
+      statusEl.textContent = '歌曲文件已加载，正在播放 ♪';
+    });
+    audio.addEventListener('error', function(){
+      statusEl.textContent = '这首歌暂时没能加载，换一首试试，或检查网络';
+    });
+    audio.addEventListener('play', function(){
+      playBtn.textContent = '⏸';
+      disc.classList.add('spin');
+      statusEl.textContent = '正在播放：《' + SONGS[cur].name + '》';
+    });
+    audio.addEventListener('pause', function(){
+      playBtn.textContent = '▶';
+      disc.classList.remove('spin');
+    });
+    audio.addEventListener('ended', function(){
+      selectSong(cur + 1, true); // 播完自动下一首
+    });
+    audio.addEventListener('timeupdate', function(){
+      if (!seeking && audio.duration) {
+        seek.value = (audio.currentTime / audio.duration * 100).toFixed(1);
+      }
+      tCur.textContent = fmt(audio.currentTime);
+    });
+
+    playBtn.addEventListener('click', function(){
+      if (audio.paused) {
+        if (!audio.getAttribute('src')) selectSong(cur, true);
+        else {
+          var p = audio.play();
+          if (p && p.catch) p.catch(function(){
+            statusEl.textContent = '浏览器暂时拦住了播放，请再点一次 ▶';
+          });
+        }
+      } else {
+        audio.pause();
+      }
+    });
+    document.getElementById('prevBtn').addEventListener('click', function(){ selectSong(cur - 1, true); });
+    document.getElementById('nextBtn').addEventListener('click', function(){ selectSong(cur + 1, true); });
+
+    seek.addEventListener('input', function(){
+      seeking = true;
+      if (audio.duration) tCur.textContent = fmt(seek.value / 100 * audio.duration);
+    });
+    seek.addEventListener('change', function(){
+      if (audio.duration) audio.currentTime = seek.value / 100 * audio.duration;
+      seeking = false;
+    });
+
+    paint();
+  })();
+
+  // ---------- 夜话日记：可写、可删（保存在本机） ----------
+  (function(){
+    var KEY = 'tingxue_diary_v1';
+    var WEEK = ['日','一','二','三','四','五','六'];
+    var SEEDS = [
+      { id:'seed1', title:'听说北方落了初雪', date:'2026-12-07 · 星期一', tag:'雪',
+        body:'广州的冬夜没有雪，只有风把凉意送到窗前。听说北方今晚落了初雪。我给北方的朋友发了句「记得围巾」，然后把台灯拧亮一格，当作给雪夜的回礼。耳机里循环着《晚安》，窗外月色很好——雪是代码写的，想念是真的。' },
+      { id:'seed2', title:'珠江边的晚风', date:'2026-12-03 · 星期四', tag:'城',
+        body:'晚饭后沿江走了两公里，晚风把白天的燥气都吹散了。江面上的灯一盏一盏亮着，游船拖出长长的光带。我在桥底买了一杯热豆浆，坐在台阶上看水。城市的温柔，是它总在你累的时候，给你留一段可以发呆的江岸。' },
+      { id:'seed3', title:'台灯下的一页信笺', date:'2026-12-02 · 星期三', tag:'夜记',
+        body:'把台灯拧到最暗的一格，纸上的字像睡着的萤火。写了一封没有收件人的信，写给一年后的自己。信里没有宏愿，只有三件小事：好好吃饭，把歌唱完，别怕慢。写完折成方胜，夹进词典的第 112 页——那一页正好是「安」字。' },
+      { id:'seed4', title:'在音乐节遇见《晚安》', date:'2026-11-18 · 星期三', tag:'歌',
+        body:'颜人中开口的第一句，人群就安静下来了。原来一首歌真的可以替你说出想说的话。散场时大家跟着合唱，手机灯像一条缓缓晃动的银河。回家路上我想，今晚就把这首歌请到小站来住——一支歌，一支MV，都是《晚安》。' }
+    ];
+    var entries;
+    try {
+      var raw = localStorage.getItem(KEY);
+      entries = raw ? JSON.parse(raw) : SEEDS.slice();
+      if (!Array.isArray(entries)) entries = SEEDS.slice();
+    } catch (e) { entries = SEEDS.slice(); }
+    function save(){ localStorage.setItem(KEY, JSON.stringify(entries)); }
+
+    var listEl = document.getElementById('diaryList');
+    var editor = document.getElementById('editor');
+    var edTitle = document.getElementById('edTitle');
+    var edBody = document.getElementById('edBody');
+    var edTag = document.getElementById('edTag');
+    var edNote = document.getElementById('edNote');
+
+    function buildCard(e){
+      var art = document.createElement('article');
+      art.className = 'diary';
+      art.dataset.id = e.id;
+
+      var head = document.createElement('div'); head.className = 'diary-head';
+      var h3 = document.createElement('h3'); h3.textContent = e.title;
+      var date = document.createElement('span'); date.className = 'diary-date'; date.textContent = e.date;
+      var tags = document.createElement('span'); tags.className = 'tags';
+      var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = e.tag;
+      tags.appendChild(tag);
+      head.append(h3, date, tags);
+
+      var p = document.createElement('p'); p.className = 'excerpt';
+      p.textContent = e.body.slice(0, 30) + '……';
+      var more = document.createElement('div'); more.className = 'more';
+      var mp = document.createElement('p'); mp.textContent = e.body;
+      more.appendChild(mp);
+
+      var ops = document.createElement('div'); ops.className = 'diary-ops';
+      var tbtn = document.createElement('button'); tbtn.className = 'toggle-btn';
+      tbtn.setAttribute('aria-expanded', 'false'); tbtn.textContent = '展开全文 ↓';
+      var dbtn = document.createElement('button'); dbtn.className = 'del-btn';
+      dbtn.textContent = '🗑 删除';
+      dbtn.setAttribute('aria-label', '删除日记：' + e.title);
+      ops.append(tbtn, dbtn);
+
+      art.append(head, p, more, ops);
+      return art;
+    }
+
+    function render(){
+      listEl.textContent = '';
+      entries.forEach(function(e){ listEl.appendChild(buildCard(e)); });
+    }
+
+    listEl.addEventListener('click', function(ev){
+      var tbtn = ev.target.closest('.toggle-btn');
+      if (tbtn) {
+        var art = tbtn.closest('article');
+        var open = art.classList.toggle('open');
+        tbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        tbtn.textContent = open ? '收起 ↑' : '展开全文 ↓';
+        return;
+      }
+      var dbtn = ev.target.closest('.del-btn');
+      if (dbtn) {
+        var target = dbtn.closest('article');
+        var id = target.dataset.id;
+        var e = entries.find(function(x){ return x.id === id; });
+        if (confirm('删除这篇日记？\n《' + (e ? e.title : '') + '》删除后不可恢复。')) {
+          entries = entries.filter(function(x){ return x.id !== id; });
+          save();
+          render();
+        }
+      }
+    });
+
+    document.getElementById('writeBtn').addEventListener('click', function(){
+      editor.hidden = false;
+      edNote.classList.remove('warn');
+      edNote.textContent = '日记保存在本机浏览器里，不会上传；随时可以删除。';
+      editor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      edTitle.focus();
+    });
+    document.getElementById('edCancel').addEventListener('click', function(){
+      editor.hidden = true;
+      edTitle.value = ''; edBody.value = '';
+    });
+    document.getElementById('edSave').addEventListener('click', function(){
+      var title = edTitle.value.trim();
+      var body = edBody.value.trim();
+      if (!title) { edNote.textContent = '标题还没写哦～'; edNote.classList.add('warn'); edTitle.focus(); return; }
+      if (!body) { edNote.textContent = '内容还没写哦～'; edNote.classList.add('warn'); edBody.focus(); return; }
+      var now = new Date();
+      entries.unshift({
+        id: 'd' + Date.now().toString(36),
+        title: title,
+        date: now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0')
+              + ' · 星期' + WEEK[now.getDay()],
+        tag: edTag.value,
+        body: body
+      });
+      save();
+      render();
+      editor.hidden = true;
+      edTitle.value = ''; edBody.value = '';
+      listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    render();
+  })();
+
+  // ---------- 兔兔挂件：喂胡萝卜 ----------
+  (function(){
+    var key = 'tingxue_carrots';
+    var carrots = parseInt(localStorage.getItem(key) || '0', 10);
+    var moods = [
+      '兔兔眼睛亮了一下 ✨',
+      '兔兔满足地眯起了眼 😌',
+      '兔兔开心地蹦了三圈 🐇',
+      '兔兔抱着胡萝卜不肯撒手 🥕'
+    ];
+    var countEl = document.getElementById('carrotCount');
+    var moodEl = document.getElementById('petMood');
+    countEl.textContent = carrots;
+    if (carrots > 0) moodEl.textContent = moods[(carrots - 1) % moods.length];
+    document.getElementById('feedBtn').addEventListener('click', function(){
+      carrots++;
+      localStorage.setItem(key, String(carrots));
+      countEl.textContent = carrots;
+      moodEl.textContent = moods[(carrots - 1) % moods.length];
+    });
+  })();
+
+  // ---------- 右下角来访统计 + 页脚来访名册 ----------
+  (function(){
+    var pad = function(n){ return String(n).padStart(2,'0'); };
+    var now = new Date();
+    var dayKey = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate());
+
+    var total = parseInt(localStorage.getItem('tingxue_visits') || '0', 10) + 1;
+    localStorage.setItem('tingxue_visits', String(total));
+
+    var todayKey = 'tingxue_today';
+    var today = JSON.parse(localStorage.getItem(todayKey) || 'null');
+    if (!today || today.day !== dayKey) today = { day: dayKey, n: 0 };
+    today.n++;
+    localStorage.setItem(todayKey, JSON.stringify(today));
+
+    var first = localStorage.getItem('tingxue_first') || dayKey;
+    localStorage.setItem('tingxue_first', first);
+
+    document.getElementById('footTotal').textContent = total;
+    document.getElementById('footToday').textContent = today.n;
+    document.getElementById('footFirst').textContent = first;
+    document.getElementById('footNow').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+
+    var nameEl = document.getElementById('visitorName');
+    nameEl.textContent = localStorage.getItem('tingxue_visitor_name') || '雪客';
+    function editName(){
+      var input = prompt('给这次来访留个名字吧：', nameEl.textContent);
+      if (input && input.trim()) {
+        nameEl.textContent = input.trim();
+        localStorage.setItem('tingxue_visitor_name', input.trim());
+      }
+    }
+    nameEl.addEventListener('click', editName);
+    nameEl.setAttribute('tabindex','0');
+    nameEl.addEventListener('keydown', function(e){
+      if (e.key === 'Enter') { e.preventDefault(); editName(); }
+    });
+  })();
+
+  // ---------- 回到顶部 ----------
+  var topBtn = document.getElementById('topBtn');
+  window.addEventListener('scroll', function(){
+    topBtn.classList.toggle('show', window.scrollY > 400);
+  });
+  topBtn.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+  // ---------- 浮动兔兔彩蛋 ----------
+  var petLines = [
+    '兔兔陪你听雪 ~',
+    '雪还没落到广州，先落进了诗里',
+    '点右边的歌单，听一首《晚安》',
+    '摸摸兔耳朵，好运 +1',
+    '记得给日子留一点甜'
+  ];
+  var petBubble = document.getElementById('petBubble');
+  var petTimer = null;
+  function hop(){
+    petBubble.textContent = petLines[Math.floor(Math.random() * petLines.length)];
+    petBubble.classList.add('show');
+    clearTimeout(petTimer);
+    petTimer = setTimeout(function(){ petBubble.classList.remove('show'); }, 2200);
+  }
+  document.getElementById('petWidget').addEventListener('click', hop);
+  document.getElementById('petWidget').addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hop(); }
+  });
+</script>
+</body>
+</html>
