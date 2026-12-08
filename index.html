@@ -107,7 +107,7 @@
   .diary-toolbar{display:flex;align-items:center;gap:14px;margin-top:26px}
   .diary-toolbar .sec-title{flex:1;margin:0}
   .write-btn{
-    border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);
+    border:1px solid var(--accent);background:transparent;color:var(--accent);
     border-radius:999px;padding:7px 18px;font-size:13.5px;cursor:pointer;font-family:inherit;
     white-space:nowrap;
   }
@@ -155,10 +155,10 @@
   }
   .toggle-btn:hover{filter:brightness(1.2)}
   .del-btn{
-    border:1px solid var(--line);background:transparent;color:var(--sub);
+    border:1px solid #C99A9A;background:transparent;color:#E8C0C0;
     border-radius:999px;padding:6px 14px;font-size:12.5px;cursor:pointer;font-family:inherit;
   }
-  .del-btn:hover{color:#C99A9A;border-color:#C99A9A}
+  .del-btn:hover{color:#FFE3E3;border-color:#E8A9A9;background:transparent}
 
   /* ---------- 右栏：时钟 / 音乐列表 / 天气等 ---------- */
   .clock-face{font-family:var(--serif);font-size:34px;font-variant-numeric:tabular-nums;color:var(--ink);text-align:center}
@@ -439,7 +439,7 @@
     </div>
 
     <div class="panel" id="music">
-      <h4>🎶 音乐列表 · 颜人中</h4>
+      <h4>🎶 音乐列表 · 颜人中 / 英文流行</h4>
       <div class="song-disc" id="songDisc" aria-hidden="true">🎵</div>
       <div class="song-title" id="songTitle">晚安</div>
       <div class="song-status" id="songStatus">点列表里的歌，加载文件后播放 ♪</div>
@@ -638,7 +638,7 @@
     el.textContent = next;
   });
 
-  // ---------- 音乐列表 · 颜人中 / 薛之谦 / 周杰伦（加载歌曲文件后播放） ----------
+  // ---------- 音乐列表 · 颜人中 / 英文流行（全部可直连播放） ----------
   (function(){
     var SONGS = [
       { id: 1391891631, name: '嗜好',             dur: '4:44' },
@@ -649,9 +649,10 @@
       { id: 1434309927, name: '你想要的',         dur: '3:53' },
       { id: 1493976789, name: 'My love',          dur: '3:14' },
       { id: 1369601580, name: '祝你爱我到天荒地老', dur: '3:58' },
-      { id: 32507038,  name: '演员',   dur: '4:21', artist: '薛之谦', vip: true },
-      { id: 186016,    name: '晴天',   dur: '4:29', artist: '周杰伦', vip: true },
-      { id: 185811,    name: '青花瓷', dur: '3:59', artist: '周杰伦', vip: true }
+      { id: 1493976786, name: "Don't cry",        dur: '3:30', artist: '颜人中' },
+      { id: 2001320,    name: 'Valder Fields',   dur: '2:38', artist: 'Tamas Wells' },
+      { id: 1491585,    name: 'Traveling Light', dur: '3:28', artist: 'Joel Hanson' },
+      { id: 18098592,   name: 'God Is a Girl',   dur: '3:43', artist: 'Groove Coverage' }
     ];
     var audio = document.getElementById('songAudio');
     var playBtn = document.getElementById('playBtn');
